@@ -1059,9 +1059,37 @@
             animation: spin 0.6s linear infinite;
             vertical-align: middle;
         }
+
+        .offers-btn { flex-shrink:0; margin-inline-start:6px; padding:2px 8px; font-size:12px; font-weight:600; border:1px solid var(--primary); color:var(--primary); background:var(--primary-light); border-radius:6px; cursor:pointer; line-height:1.6; }
+        .offers-btn:active { transform:scale(0.95); }
+        .offers-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:3000; align-items:center; justify-content:center; padding:12px; }
+        .offers-overlay.visible { display:flex; }
+        .offers-dialog { background:#fff; border-radius:12px; width:100%; max-width:720px; max-height:85vh; display:flex; flex-direction:column; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+        .offers-head { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--border); }
+        .offers-head h3 { font-size:16px; margin:0; }
+        .offers-close { border:none; background:none; font-size:22px; cursor:pointer; color:var(--text-muted); }
+        .offers-body { overflow:auto; padding:8px 10px 12px; }
+        .offers-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .offers-table th { background:var(--bg); text-align:right; padding:6px; border-bottom:1px solid var(--border); white-space:nowrap; position:sticky; top:0; }
+        .offers-table td { padding:6px; border-bottom:1px solid var(--border); vertical-align:top; }
+        .offers-table td.num { white-space:nowrap; font-variant-numeric:tabular-nums; }
+        .offer-link { color:var(--primary); font-weight:700; text-decoration:underline; cursor:pointer; background:none; border:none; font-size:13px; padding:0; }
+        .offers-empty, .offers-msg { padding:16px; text-align:center; color:var(--text-muted); }
+        .offers-msg.err { color:var(--red); }
+        .offers-msg:empty { display:none; }
+        .offers-table td.notes { min-width:150px; unicode-bidi:plaintext; }
+        .offers-table th { font-size:12px; white-space:normal; }
     </style>
 </head>
 <body>
+<div class="offers-overlay" id="offersOverlay" onclick="if(event.target===this)closeOffers()">
+    <div class="offers-dialog" dir="rtl">
+        <div class="offers-head"><h3 id="offersTitle">הצעות</h3><button class="offers-close" onclick="closeOffers()">×</button></div>
+        <div class="offers-msg" id="offersMsg"></div>
+        <div class="offers-body" id="offersBody"></div>
+    </div>
+</div>
+
     <!-- Login Screen -->
     <div class="login-overlay" id="loginOverlay">
         <div class="login-box">
@@ -1244,6 +1272,55 @@
 
     <script>
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwTvk8lGMI_-ZDufqJZYsPQbZEJTyP9xu-BmXUcDuG5HiP9W5zPlgQClyGYfQDnxEg8/exec';
+
+        // === Offers per customer (sheet "הצעות" synced from Dropbox) ===
+        const OFFER_PDF_URL = 'https://script.google.com/macros/s/AKfycbz0Q1lp-weh9yeBaJXIMXqwo6kNZTLaBMp3TCcckx-MKRlfupKHjO_cAftmG_MLO0VCWQ/exec';
+        let _offersReq = null, _offersAt = 0, _offersCode = '';
+        function loadOffers() {
+            if (_offersReq && Date.now() - _offersAt < 30 * 60 * 1000) return _offersReq;
+            _offersAt = Date.now();
+            _offersReq = fetch(OFFER_PDF_URL + '?action=getOffers', {mode: 'cors'})
+                .then(r => r.json())
+                .then(d => { if (!Array.isArray(d.offers)) throw new Error('inactive'); return d.offers; })
+                .catch(e => { _offersReq = null; throw e; });
+            return _offersReq;
+        }
+        function _offerDate(d) { const p = (d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+        function openOffers(code, btn) {
+            const name = btn.parentElement.firstChild.textContent.trim();
+            _offersCode = String(code);
+            document.getElementById('offersTitle').textContent = 'הצעות – ' + name + ' (' + code + ')';
+            const msg = document.getElementById('offersMsg');
+            msg.className = 'offers-msg'; msg.textContent = '';
+            const body = document.getElementById('offersBody');
+            body.innerHTML = '<div class="offers-empty">טוען הצעות...</div>';
+            document.getElementById('offersOverlay').classList.add('visible');
+            loadOffers().then(all => {
+                if (_offersCode !== String(code)) return;
+                const list = all.filter(o => String(o.customer) === String(code))
+                    .sort((a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : Number(b.serial) - Number(a.serial));
+                if (!list.length) { body.innerHTML = '<div class="offers-empty">אין הצעות ללקוח זה</div>'; return; }
+                body.innerHTML = '<table class="offers-table"><thead><tr><th>מס\' הצעה</th><th>תאריך</th><th>מספר לקוח</th><th>סה"כ לתשלום כולל מע"מ</th><th>הערות</th></tr></thead><tbody>' +
+                    list.map(o => '<tr><td class="num"><button class="offer-link" onclick="openOfferPdf(\'' + esc(o.serial) + '\')">' + esc(o.serial) + '</button></td>' +
+                        '<td class="num">' + esc(_offerDate(o.date)) + '</td><td class="num">' + esc(o.customer) + '</td><td class="num">' + (o.total ? '₪' + esc(o.total) : '') + '</td><td class="notes">' + esc((o.notes || '').slice(0, 120)) + '</td></tr>').join('') +
+                    '</tbody></table>';
+            }).catch(() => {
+                if (_offersCode !== String(code)) return;
+                body.innerHTML = '<div class="offers-empty offers-msg err">לא ניתן לטעון את טבלת ההצעות</div>';
+            });
+        }
+        function closeOffers() { _offersCode = ''; document.getElementById('offersOverlay').classList.remove('visible'); }
+        function openOfferPdf(serial) {
+            const msg = document.getElementById('offersMsg');
+            msg.className = 'offers-msg'; msg.textContent = 'פותח הצעה ' + serial + '...';
+            fetch(OFFER_PDF_URL + '?action=getOfferPdf&serial=' + encodeURIComponent(serial), {mode: 'cors'})
+                .then(r => r.json())
+                .then(d => {
+                    if (d.link) { msg.textContent = 'הקובץ ' + serial + ' יורד...'; window.location.href = d.link; }
+                    else { msg.className = 'offers-msg err'; msg.textContent = d.error === 'not_found' ? 'הצעה ' + serial + ' לא נמצאה ב-Dropbox' : 'שגיאה בשליפת הקובץ'; }
+                })
+                .catch(() => { msg.className = 'offers-msg err'; msg.textContent = 'שגיאת תקשורת'; });
+        }
         let cloudNotes = {};
         let messagesPollingTimer = null;
         const MESSAGES_LAST_SEEN_KEY = 'messages_last_seen';
@@ -1526,7 +1603,7 @@
                 <div class="card${hasNotes}${typeClass}${fullServiceClass}" onclick="toggleCard(event, this)">
                     <div class="authority-name">${esc(r.authority)}</div>
                     <div class="card-header">
-                        <div class="institution-name">${esc(r.name)}</div>
+                        <div class="institution-name">${esc(r.name)}<button class="offers-btn" onclick="event.stopPropagation();openOffers('${esc(r.code)}',this)">הצעות</button></div>
                         <div class="institution-code">${esc(r.code)}${r.salesperson ? `<span class="salesperson-inline">${esc(r.salesperson)}</span>` : ''}<button class="copy-code-btn" onclick="event.stopPropagation();_copyText('${esc(r.code)}')" title="העתק סמל">📋</button></div>
                     </div>
                     <div class="card-tags">
@@ -2965,6 +3042,7 @@ authority (רשות/עיר), code (סמל מוסד), name (שם מוסד), purch
             loadCloudNotes();
             loadContacts();
             startMessageNotifications();
+            loadOffers().catch(() => {});
         }
 
         function checkAuth() {

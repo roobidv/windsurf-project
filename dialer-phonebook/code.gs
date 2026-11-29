@@ -21,6 +21,7 @@ function doGet(e) {
   if (action === 'deviceAuth') return doDeviceAuth_(e.parameter);
   if (action === 'checkMessages') return checkMessages_(e.parameter);
   if (action === 'getOfferPdf') return getOfferPdf_(e.parameter);
+  if (action === 'getOffers') return getOffers_(e.parameter);
   if (action === 'lookupPhone') return lookupPhone_(e.parameter);
   if (action === 'debugHeaders') return debugHeaders_();
 
