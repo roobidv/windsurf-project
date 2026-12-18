@@ -22,6 +22,7 @@ import zlib
 GTFS_URL = "https://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip"
 CITY_RE = re.compile(r"עיר:[ \t]*(.*?)[ \t]*(?:רציף:|קומה:|$)")
 STREET_RE = re.compile(r"רחוב:[ \t]*(.*?)[ \t]*(?:עיר:|רציף:|קומה:|$)")
+PLATFORM_RE = re.compile(r"רציף:[ \t]*(.*?)[ \t]*(?:קומה:|$)")
 
 
 def fetch_range(url: str, start: int, end: int) -> bytes:
@@ -100,13 +101,18 @@ def build_data(raw_bytes: bytes) -> dict:
         city = " ".join(city_m.group(1).split()) if city_m else ""
         street_m = STREET_RE.search(desc)
         street = " ".join(street_m.group(1).split()) if street_m else ""
+        plat_m = PLATFORM_RE.search(desc)
+        platform = " ".join(plat_m.group(1).split()) if plat_m else ""
 
         if city not in city_map:
             city_map[city] = len(cities)
             cities.append(city)
 
         sid = int(sid_str) if sid_str.isdigit() else sid_str
-        stops.append([sid, code, name, city_map[city], street])
+        entry = [sid, code, name, city_map[city], street]
+        if platform:
+            entry.append(platform)
+        stops.append(entry)
 
     stops.sort(key=lambda s: (int(s[1]) if s[1].isdigit() else 999999999, str(s[0])))
 

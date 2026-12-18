@@ -905,6 +905,7 @@
 
         // Stops database (loaded lazily on first edit or idle prefetch)
         let stopsIndex = null;
+        let stopsById = null;
         let stopsByCode = null;
         let citiesList = [];
         let stopsLoadingPromise = null;
@@ -1101,6 +1102,7 @@
                     citiesList = data.cities || [];
                     stopsUpdatedDate = data.updated || '';
                     const rawStops = data.stops || [];
+                    stopsById = new Map();
                     stopsByCode = new Map();
                     const built = new Array(rawStops.length);
 
@@ -1111,22 +1113,26 @@
                         const name = r[2] || '';
                         const city = citiesList[r[3]] || '';
                         const street = r[4] || '';
+                        const platform = r[5] || '';
                         const nName = normHe(name);
                         const nCity = normHe(city);
                         const nStreet = normHe(street);
+                        const nPlatform = normHe(platform ? 'רציף ' + platform : '');
                         const item = {
                             id,
                             code,
                             name,
                             city,
                             street,
+                            platform,
                             nName,
                             nCity,
                             nStreet,
-                            nAll: code + ' ' + nName + ' ' + nCity + ' ' + nStreet
+                            nAll: code + ' ' + nName + ' ' + nCity + ' ' + nStreet + (nPlatform ? ' ' + nPlatform : '')
                         };
                         built[i] = item;
-                        if (code) stopsByCode.set(code, item);
+                        stopsById.set(id, item);
+                        if (code && !stopsByCode.has(code)) stopsByCode.set(code, item);
                     }
                     stopsIndex = built;
 
@@ -1250,6 +1256,7 @@
             titleEl.textContent = (editingDraftStop.code ? '[' + editingDraftStop.code + '] ' : '') + label;
             const parts = [];
             if (editingDraftStop.city) parts.push('עיר: ' + editingDraftStop.city);
+            if (editingDraftStop.platform) parts.push('רציף: ' + editingDraftStop.platform);
             if (editingDraftStop.street) parts.push('רחוב: ' + editingDraftStop.street);
             parts.push('קישור: busnearby.co.il/stop/1:' + editingDraftStop.stopId);
             metaEl.textContent = parts.join(' • ');
@@ -1284,6 +1291,7 @@
                     stopName: b.stopName || b.name || '',
                     city: b.city || '',
                     street: b.street || '',
+                    platform: b.platform || '',
                     url: b.url || ''
                 };
                 const isDefault = DEFAULT_BUTTONS.some(d => d.id === b.id);
@@ -1301,13 +1309,17 @@
             document.getElementById('editModal').classList.add('open');
 
             ensureStopsLoaded().then(() => {
-                // Enrich preview with city/street from DB if available
-                if (editingDraftStop && editingDraftStop.code && stopsByCode && stopsByCode.has(editingDraftStop.code)) {
-                    const info = stopsByCode.get(editingDraftStop.code);
-                    editingDraftStop.stopName = info.name;
-                    editingDraftStop.city = info.city;
-                    editingDraftStop.street = info.street;
-                    renderSelectedStopPreview();
+                // Enrich preview with city/street/platform from DB if available
+                if (editingDraftStop) {
+                    const info = (editingDraftStop.stopId && stopsById && stopsById.get(String(editingDraftStop.stopId)))
+                        || (editingDraftStop.code && stopsByCode && stopsByCode.get(editingDraftStop.code));
+                    if (info) {
+                        editingDraftStop.stopName = info.name;
+                        editingDraftStop.city = info.city;
+                        editingDraftStop.street = info.street;
+                        editingDraftStop.platform = info.platform;
+                        renderSelectedStopPreview();
+                    }
                 }
             }).catch(() => {});
         }
@@ -1358,6 +1370,7 @@
                     '</div>' +
                     '<div class="search-item-sub">' +
                         (s.city ? '<span class="city-badge">' + esc(s.city) + '</span>' : '') +
+                        (s.platform ? '<span class="city-badge" style="background:#fef3c7;color:#92400e">רציף ' + esc(s.platform) + '</span>' : '') +
                         (s.street ? '<span>רחוב: ' + esc(s.street) + '</span>' : '') +
                     '</div>';
                 div.onclick = () => {
@@ -1367,6 +1380,7 @@
                         stopName: s.name,
                         city: s.city,
                         street: s.street,
+                        platform: s.platform,
                         url: 'https://busnearby.co.il/stop/1:' + s.id
                     };
                     const capEl = document.getElementById('editCaption');
@@ -1408,6 +1422,7 @@
                     stopName: editingDraftStop.stopName,
                     city: editingDraftStop.city,
                     street: editingDraftStop.street,
+                    platform: editingDraftStop.platform || '',
                     name: finalCaption,
                     desc: desc,
                     dir: editingColor === 'green' ? 'base' : (editingColor === 'red' ? 'home' : 'extra'),
@@ -1438,6 +1453,7 @@
                 stopName: editingDraftStop.stopName,
                 city: editingDraftStop.city,
                 street: editingDraftStop.street,
+                platform: editingDraftStop.platform || '',
                 url: newUrl,
                 img: stationChanged ? '' : prev.img
             });
