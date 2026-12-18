@@ -1070,25 +1070,28 @@
         };
 
         function expandQueryTokens(rawQuery) {
-            // Normalize typographic/Hebrew quote and dash variants before matching aliases
-            let pre = String(rawQuery || '')
+            // Normalize typographic/Hebrew quote and dash variants, then expand whole-token aliases only
+            const pre = String(rawQuery || '')
                 .trim()
                 .replace(/[״\u201C-\u201F\u2033]|''/g, '"')
                 .replace(/[–—־]/g, '-');
-            Object.keys(QUERY_ALIASES).forEach(k => {
-                if (k.includes('"') || k.includes('-')) {
-                    pre = pre.split(k).join(' ' + QUERY_ALIASES[k] + ' ');
-                }
-            });
-            const normalized = normHe(pre);
-            if (!normalized) return [];
-            const rawTokens = normalized.split(' ').filter(Boolean);
+            if (!pre) return [];
+            const chunks = pre.split(/[/\\\s.,()]+/).filter(Boolean);
             const expanded = [];
-            for (const tok of rawTokens) {
-                if (QUERY_ALIASES[tok]) {
-                    expanded.push(...normHe(QUERY_ALIASES[tok]).split(' '));
-                } else {
-                    expanded.push(tok);
+            for (const chunk of chunks) {
+                const lower = chunk.toLowerCase();
+                if (QUERY_ALIASES[lower]) {
+                    expanded.push(...normHe(QUERY_ALIASES[lower]).split(' ').filter(Boolean));
+                    continue;
+                }
+                const normChunk = normHe(lower);
+                if (!normChunk) continue;
+                for (const tok of normChunk.split(' ').filter(Boolean)) {
+                    if (QUERY_ALIASES[tok]) {
+                        expanded.push(...normHe(QUERY_ALIASES[tok]).split(' ').filter(Boolean));
+                    } else {
+                        expanded.push(tok);
+                    }
                 }
             }
             return expanded;
