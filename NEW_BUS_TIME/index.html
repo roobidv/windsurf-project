@@ -1044,8 +1044,8 @@
             return String(s || '')
                 .toLowerCase()
                 .replace(/[\u0591-\u05C7]/g, '')
-                .replace(/['"`׳״''"]/g, '')
-                .replace(/[/\\\-.,()]+/g, ' ')
+                .replace(/['"`׳״\u2018-\u201F\u2032\u2033]/g, '')
+                .replace(/[/\\\-–—־.,()]+/g, ' ')
                 .replace(/יי+/g, 'י')
                 .replace(/וו+/g, 'ו')
                 .replace(/\s+/g, ' ')
@@ -1070,8 +1070,11 @@
         };
 
         function expandQueryTokens(rawQuery) {
-            // Replace hyphenated/quoted aliases before stripping punctuation
-            let pre = String(rawQuery || '').trim();
+            // Normalize typographic/Hebrew quote and dash variants before matching aliases
+            let pre = String(rawQuery || '')
+                .trim()
+                .replace(/[״\u201C-\u201F\u2033]|''/g, '"')
+                .replace(/[–—־]/g, '-');
             Object.keys(QUERY_ALIASES).forEach(k => {
                 if (k.includes('"') || k.includes('-')) {
                     pre = pre.split(k).join(' ' + QUERY_ALIASES[k] + ' ');
