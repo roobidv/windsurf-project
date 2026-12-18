@@ -1394,8 +1394,8 @@
                         capEl.value = s.name;
                     }
                     const descEl = document.getElementById('editDesc');
-                    if (!descEl.value.trim() || isCreatingNew) {
-                        descEl.value = [s.city, s.street].filter(Boolean).join(' • ');
+                    if (!descEl.value.trim()) {
+                        descEl.value = [s.city, s.platform ? 'רציף ' + s.platform : '', s.street].filter(Boolean).join(' • ');
                     }
                     renderSelectedStopPreview();
                     resultsEl.querySelectorAll('.search-item').forEach(el => el.classList.remove('is-current'));
