@@ -1489,6 +1489,7 @@
                 if (activeButtonId === editingButtonId) {
                     activeButtonId = null;
                     document.getElementById('stopCard').style.display = 'none';
+                    document.getElementById('siteFrame').src = 'about:blank';
                     document.getElementById('emptyState').style.display = '';
                 }
                 saveButtons();
@@ -1542,6 +1543,12 @@
             if (!confirm('לאפס את כל הכפתורים לברירת המחדל?')) return;
             buttons = cloneDefaults();
             saveButtons();
+            if (activeButtonId && !buttons.some(b => b.id === activeButtonId)) {
+                activeButtonId = null;
+                document.getElementById('stopCard').style.display = 'none';
+                document.getElementById('siteFrame').src = 'about:blank';
+                document.getElementById('emptyState').style.display = '';
+            }
             renderAllButtons();
             if (activeButtonId) selectStop(activeButtonId);
             showToast('כל הכפתורים אופסו לברירת המחדל');
