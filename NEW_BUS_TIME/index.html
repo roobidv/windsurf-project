@@ -3,13 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NEW_BUS_TIME</title>
+    <title>NEW BUS TIME</title>
     <meta name="theme-color" content="#1a73e8">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128652;</text></svg>">
     <style>
         :root {
             --primary: #1a73e8;
             --primary-dark: #1557b0;
+            --navy: #102a5c;
+            --yellow: #ffe033;
+            --whatsapp: #25d366;
+            --whatsapp-dark: #1ebe5d;
             --bg: #f0f2f5;
             --card-bg: #ffffff;
             --text: #1a1a2e;
@@ -20,6 +24,8 @@
             --red-bg: #fdd;
             --red-header: #c62828;
             --red-btn: #e53935;
+            --blue-btn: #00b0ff;
+            --orange-btn: #ff9800;
             --shadow: 0 2px 8px rgba(0,0,0,0.08);
             --radius: 14px;
         }
@@ -31,32 +37,136 @@
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
         }
+        .credit-bar {
+            background: #333;
+            text-align: center;
+            padding: 4px 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .credit-bar span {
+            color: #f9a825;
+            font-weight: 800;
+            font-size: 11px;
+        }
         .header {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
-            padding: 14px 16px 10px;
+            padding: 10px 12px 10px;
             text-align: center;
             position: sticky;
             top: 0;
             z-index: 100;
             box-shadow: 0 2px 12px rgba(26,115,232,0.3);
         }
-        .header h1 { font-size: 20px; font-weight: 700; margin-bottom: 3px; }
-        .header-sub { font-size: 12px; opacity: 0.9; }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header-title-wrap {
+            text-align: right;
+            min-width: 0;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+        .header-sub {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .toolbar-pills {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .pill-btn {
+            border-radius: 14px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            transition: transform 0.1s, opacity 0.15s;
+        }
+        .pill-btn:active { transform: scale(0.95); }
+        .pill-edit {
+            background: rgba(255,255,255,0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .pill-edit.active {
+            background: #ff9800;
+            color: #ffffff;
+            border-color: #fff3e0;
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.35);
+        }
+        .pill-readme {
+            background: var(--navy);
+            color: var(--yellow);
+            border: 1px solid var(--yellow);
+        }
+        .pill-share {
+            background: var(--whatsapp);
+            color: #ffffff;
+            border: 1px solid var(--whatsapp-dark);
+        }
+
+        .edit-banner {
+            display: none;
+            background: #fff8e1;
+            border-bottom: 2px solid #ffb300;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            color: #5d4037;
+            text-align: center;
+        }
+        .edit-banner.visible { display: block; }
+        .edit-banner-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .edit-banner-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mini-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .mini-btn-add { background: var(--primary); color: white; }
+        .mini-btn-reset { background: #efebe9; color: #c62828; border: 1px solid #ef9a9a; }
 
         .stop-buttons {
             background: white;
-            padding: 6px 10px 4px;
+            padding: 6px 10px 6px;
             border-bottom: 1px solid #e5e7eb;
         }
-        .btn-section-label {
-            font-size: 11px;
-            font-weight: 700;
-            margin-bottom: 5px;
-            padding-right: 4px;
-        }
-        .btn-section-label.lbl-base { color: var(--green-header); }
-        .btn-section-label.lbl-home { color: var(--red-header); }
         .btn-grid {
             display: flex;
             flex-wrap: wrap;
@@ -67,8 +177,8 @@
         .stop-btn {
             border: none;
             border-radius: 8px;
-            padding: 6px 6px;
-            font-size: 10px;
+            padding: 7px 6px;
+            font-size: 10.5px;
             font-weight: 600;
             cursor: pointer;
             font-family: inherit;
@@ -77,7 +187,7 @@
             min-width: 0;
             white-space: normal;
             line-height: 1.25;
-            max-height: 50px;
+            max-height: 52px;
             overflow: hidden;
             text-align: center;
             transition: transform 0.1s, box-shadow 0.1s;
@@ -92,10 +202,36 @@
             opacity: 0.75;
             line-height: 1;
         }
+        .stop-btn-edit-badge {
+            display: none;
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            background: rgba(0,0,0,0.45);
+            color: #ffe033;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 4px;
+            line-height: 1.1;
+        }
+        body.edit-mode .stop-btn {
+            outline: 2px dashed rgba(255,255,255,0.85);
+            outline-offset: -3px;
+        }
+        body.edit-mode .stop-btn-edit-badge {
+            display: inline-block;
+        }
         .stop-btn:active { transform: scale(0.96); }
         .stop-btn.btn-base { background: var(--green-btn); }
         .stop-btn.btn-home { background: var(--red-btn); }
-        .stop-btn.active { box-shadow: 0 0 0 3px rgba(0,0,0,0.3); transform: scale(1.03); }
+        .stop-btn.btn-extra { background: var(--blue-btn); flex: 0 0 48%; }
+        .stop-btn.btn-orange { background: var(--orange-btn); flex: 0 0 48%; }
+        .stop-btn.btn-orange.btn-fill { flex: 1; }
+        .stop-btn.btn-base.btn-half { flex: 0 0 48%; }
+        .stop-btn.btn-home.btn-half { flex: 0 0 48%; }
+        .stop-btn.btn-extra.btn-fill { flex: 1; }
+        .stop-btn.active { box-shadow: 0 0 0 3px rgba(0,0,0,0.3); transform: scale(1.02); }
 
         .stop-card {
             background: var(--card-bg);
@@ -108,6 +244,8 @@
         }
         .stop-card.dir-base { border-right: 5px solid var(--green-header); }
         .stop-card.dir-home { border-right: 5px solid var(--red-header); }
+        .stop-card.dir-extra { border-right: 5px solid var(--primary); }
+        .stop-card.dir-orange { border-right: 5px solid #ef6c00; }
 
         .stop-header {
             padding: 12px 14px 10px;
@@ -117,14 +255,31 @@
         }
         .stop-header.bg-green { background: var(--green-bg); }
         .stop-header.bg-red { background: var(--red-bg); }
+        .stop-header.bg-blue { background: #e3f2fd; }
+        .stop-header.bg-orange { background: #fff3e0; }
+        .stop-header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
         .stop-name { font-size: 16px; font-weight: 700; }
         .stop-desc { font-size: 12px; color: var(--text-muted); }
-        .stop-card.dir-extra { border-right: 5px solid var(--primary); }
-        .stop-header.bg-blue { background: #e3f2fd; }
-        .btn-section-label.lbl-extra { color: #0081cb; }
-        .stop-btn.btn-extra { background: #00b0ff; flex: 0 0 48%; }
-        .stop-btn.btn-orange { background: #ff9800; flex: 0 0 48%; }
-        .stop-btn.btn-orange.btn-fill { flex: 1; }
+        .stop-meta-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 2px;
+        }
+        .stop-code-chip {
+            background: rgba(0,0,0,0.08);
+            color: var(--text);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
         .site-link {
             font-size: 12px;
             color: var(--primary);
@@ -132,6 +287,19 @@
             font-weight: 600;
         }
         .site-link:hover { text-decoration: underline; }
+        .card-edit-btn {
+            background: #ffffff;
+            color: #1557b0;
+            border: 1px solid #90caf9;
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
         .stop-img {
             width: 100%;
             max-height: 260px;
@@ -158,20 +326,407 @@
 
         .empty-state {
             text-align: center;
-            padding: 40px 16px;
+            padding: 36px 16px;
             color: var(--text-muted);
             font-size: 15px;
+        }
+        .empty-state-sub {
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #9ca3af;
+        }
+
+        /* Modal Overlay */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 560px;
+            max-height: 92vh;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .modal-head {
+            background: linear-gradient(135deg, var(--navy), var(--primary));
+            color: white;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .modal-head h2 { font-size: 16px; font-weight: 800; }
+        .modal-close {
+            background: rgba(255,255,255,0.18);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            flex: 1;
+        }
+        .modal-foot {
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+
+        .field-group { margin-bottom: 12px; }
+        .field-label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+        .field-input {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #fff;
+        }
+        .field-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .color-opt {
+            flex: 1;
+            min-width: 68px;
+            padding: 7px 6px;
+            border-radius: 9px;
+            border: 2px solid transparent;
+            color: white;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: center;
+            opacity: 0.72;
+        }
+        .color-opt.selected {
+            opacity: 1;
+            border-color: #0f172a;
+            box-shadow: 0 0 0 2px #fff inset;
+        }
+        .color-opt.c-green { background: var(--green-btn); }
+        .color-opt.c-red { background: var(--red-btn); }
+        .color-opt.c-blue { background: var(--blue-btn); }
+        .color-opt.c-orange { background: var(--orange-btn); }
+
+        .selected-stop-box {
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 11px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .selected-stop-title {
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 3px;
+        }
+        .selected-stop-meta {
+            color: #334155;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        .copy-name-btn {
+            margin-top: 6px;
+            background: #ffffff;
+            border: 1px solid #60a5fa;
+            color: #1d4ed8;
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .search-row .field-input { flex: 1; }
+        .search-status {
+            font-size: 11.5px;
+            color: #64748b;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .search-results {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+        .search-item {
+            display: block;
+            width: 100%;
+            text-align: right;
+            font-family: inherit;
+            border: none;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 9px 11px;
+            cursor: pointer;
+            background: #ffffff;
+            transition: background 0.1s;
+        }
+        .search-item:last-child { border-bottom: none; }
+        .search-item:hover, .search-item:active, .search-item:focus-visible { background: #eff6ff; outline: 2px solid var(--primary); outline-offset: -2px; }
+        .search-item.is-current {
+            background: #ecfdf5;
+            border-right: 4px solid #10b981;
+        }
+        .search-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 2px;
+        }
+        .search-item-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .search-item-code {
+            background: #1e293b;
+            color: #ffe033;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            direction: ltr;
+        }
+        .search-item-sub {
+            font-size: 11.5px;
+            color: #475569;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .city-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+        .search-empty {
+            padding: 18px 12px;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-danger {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            margin-right: auto;
+        }
+        .btn-wa {
+            background: var(--whatsapp);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* README Modal styles (aligned with price-compre skill) */
+        .readme-hero {
+            background: linear-gradient(135deg, #0d2d6b, #16499e 70%, #0d9488);
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .readme-hero h3 { font-size: 18px; margin-bottom: 6px; }
+        .readme-badge {
+            display: inline-block;
+            background: rgba(13,45,107,0.65);
+            border: 1px solid rgba(255,224,51,0.55);
+            color: #ffe033;
+            padding: 3px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .readme-hero p { margin-top: 8px; font-size: 13px; color: #e2e8f0; }
+        .readme-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+        .readme-card h4 {
+            font-size: 15px;
+            color: #16499e;
+            border-bottom: 2px solid #e0f2fe;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+        .readme-card ol, .readme-card ul {
+            padding-right: 18px;
+            margin: 0;
+        }
+        .readme-card li { margin-bottom: 5px; color: #334155; }
+        .readme-link-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 8px 10px;
+            direction: ltr;
+            text-align: left;
+            font-size: 12px;
+            word-break: break-all;
+            color: #1557b0;
+            font-weight: 700;
+            margin: 6px 0 8px;
+        }
+        .readme-tip {
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            border-radius: 9px;
+            padding: 9px 11px;
+            color: #065f46;
+            font-size: 12.5px;
+            margin-top: 8px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+            z-index: 2000;
+            opacity: 0;
+            transition: transform 0.22s ease, opacity 0.22s ease;
+            pointer-events: none;
+            max-width: 90vw;
+            text-align: center;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
         }
     </style>
 </head>
 <body>
-    <div style="background:#333;text-align:center;padding:4px 0;display:flex;justify-content:center;align-items:center;gap:10px">
-        <span style="color:#f9a825;font-weight:800;font-size:11px;">נכתב על ידי רובי דביר roobid@gmail.com</span>
+    <div class="credit-bar">
+        <span>נכתב על ידי רובי דביר roobid@gmail.com</span>
     </div>
+
     <header class="header">
-        <h1>&#128652; NEW BUS TIME</h1>
-        <div class="header-sub">בחרו תחנה כדי לצפות באתר busnearby</div>
+        <div class="header-top">
+            <div class="header-title-wrap">
+                <h1>&#128652; NEW BUS TIME</h1>
+                <div class="header-sub">בחרו תחנה כדי לצפות באתר busnearby</div>
+            </div>
+            <div class="toolbar-pills">
+                <button type="button" class="pill-btn pill-edit" id="editModeBtn" title="עריכת כפתורים">&#9998; עריכה</button>
+                <button type="button" class="pill-btn pill-readme" id="readmeBtn" title="מדריך ושימוש (README)">מדריך</button>
+                <button type="button" class="pill-btn pill-share" id="shareBtn" title="שתף אפליקציה בוואטסאפ">שתף</button>
+            </div>
+        </div>
     </header>
+
+    <div class="edit-banner" id="editBanner">
+        <div class="edit-banner-inner">
+            <span><strong>מצב עריכה פעיל:</strong> לחצו על כל כפתור כדי לשנות כיתוב או תחנה מתוך מאגר כל התחנות בארץ.</span>
+            <div class="edit-banner-actions">
+                <button type="button" class="mini-btn mini-btn-add" id="addBtnTrigger">+ הוסף כפתור</button>
+                <button type="button" class="mini-btn mini-btn-reset" id="resetAllBtn">אפס הכל לברירת מחדל</button>
+            </div>
+        </div>
+    </div>
 
     <div class="stop-buttons">
         <div class="btn-grid" id="baseGrid"></div>
@@ -182,100 +737,291 @@
 
     <div class="stop-card" id="stopCard">
         <div class="stop-header" id="stopHeader">
-            <div class="stop-name" id="stopName"></div>
-            <div class="stop-desc" id="stopDesc"></div>
-            <a id="stopLink" href="#" target="_blank" class="site-link">פתח בכרטיסייה חדשה</a>
+            <div class="stop-header-row">
+                <div>
+                    <div class="stop-name" id="stopName"></div>
+                    <div class="stop-desc" id="stopDesc"></div>
+                </div>
+                <button type="button" class="card-edit-btn" id="cardEditBtn">&#9998; ערוך כפתור</button>
+            </div>
+            <div class="stop-meta-row">
+                <span class="stop-code-chip" id="stopCodeChip"></span>
+                <a id="stopLink" href="#" target="_blank" rel="noopener" class="site-link">פתח בכרטיסייה חדשה</a>
+            </div>
         </div>
         <img id="stopImg" class="stop-img" src="" alt="" onerror="this.style.display='none'">
         <div class="scroll-hint">גלול עם האצבע רשימת אוטובוסים</div>
         <iframe id="siteFrame" class="site-frame" src="about:blank"></iframe>
     </div>
 
-    <div class="empty-state" id="emptyState">בחרו תחנה מהכפתורים למעלה</div>
+    <div class="empty-state" id="emptyState">
+        <div>בחרו תחנה מהכפתורים למעלה</div>
+        <div class="empty-state-sub">לשינוי שם כפתור או תחנה — לחצו על <b>&#9998; עריכה</b> למעלה</div>
+    </div>
+
+    <!-- Edit Button Modal -->
+    <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="editModalTitle">&#9998; עריכת כפתור</h2>
+                <button type="button" class="modal-close" id="closeEditModal" aria-label="סגור">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="field-group">
+                    <label class="field-label" for="editCaption">כיתוב הכפתור (Button Caption)</label>
+                    <input type="text" id="editCaption" class="field-input" placeholder="לדוגמה: מהשכונה טשרנחובסקי ויצמן">
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="editDesc">תיאור קצר מתחת לשם (אופציונלי)</label>
+                    <input type="text" id="editDesc" class="field-input" placeholder="לדוגמה: ליד השכרת רכב / כפר סבא">
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">צבע הכפתור</label>
+                    <div class="color-picker" id="colorPicker">
+                        <button type="button" class="color-opt c-green" data-color="green">ירוק</button>
+                        <button type="button" class="color-opt c-red" data-color="red">אדום</button>
+                        <button type="button" class="color-opt c-blue" data-color="blue">כחול</button>
+                        <button type="button" class="color-opt c-orange" data-color="orange">כתום</button>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">תחנה מקושרת כרגע</label>
+                    <div class="selected-stop-box" id="selectedStopBox">
+                        <div class="selected-stop-title" id="selStopTitle">—</div>
+                        <div class="selected-stop-meta" id="selStopMeta">—</div>
+                        <button type="button" class="copy-name-btn" id="copyStopNameBtn">השתמש בשם התחנה ככיתוב הכפתור</button>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="stopSearchInput">&#128269; חיפוש חכם בכל תחנות הארץ (מספר תחנה, רחוב, שם או עיר)</label>
+                    <div class="search-row">
+                        <input type="search" id="stopSearchInput" class="field-input" placeholder='נסו: "ויצמן כפר סבא", "37018", "סבידור תל אביב"...' autocomplete="off">
+                    </div>
+                    <div class="search-row">
+                        <input type="text" id="cityFilterInput" class="field-input" list="citiesDatalist" placeholder="סינון נוסף לפי עיר (אופציונלי)..." autocomplete="off">
+                        <datalist id="citiesDatalist"></datalist>
+                    </div>
+                    <div class="search-status">
+                        <span id="searchStatusText">טוען מאגר תחנות...</span>
+                        <span id="searchCountText"></span>
+                    </div>
+                    <div class="search-results" id="searchResults">
+                        <div class="search-empty">הקלידו מספר תחנה, שם תחנה, רחוב או עיר לחיפוש</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-primary" id="saveEditBtn">שמור שינויים</button>
+                <button type="button" class="btn-secondary" id="cancelEditBtn">ביטול</button>
+                <button type="button" class="btn-danger" id="resetSingleBtn">אפס כפתור</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- README Modal (aligned with android-apk-github-release skill) -->
+    <div class="modal-backdrop" id="readmeModal" role="dialog" aria-modal="true" aria-labelledby="readmeModalTitle">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="readmeModalTitle">&#128214; מדריך שימוש (README)</h2>
+                <button type="button" class="modal-close" id="closeReadmeModal" aria-label="סגור">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="readme-hero">
+                    <h3>&#128652; NEW BUS TIME — מדריך שימוש</h3>
+                    <div class="readme-badge">נכתב על ידי רובי דביר &bull; roobid@gmail.com &bull; v2.0</div>
+                    <p>לוח קיצורי דרך מהיר לזמני אוטובוסים בזמן אמת ב-busnearby, עם עריכת כפתורים וחיפוש חכם בכל תחנות הארץ.</p>
+                </div>
+
+                <div class="readme-card">
+                    <h4>התחלה מהירה ב-4 צעדים</h4>
+                    <ol>
+                        <li><b>צפייה בתחנה:</b> לחצו על כל אחד מהכפתורים למעלה כדי לפתוח מיד את לוח ההגעות בזמן אמת של התחנה ב-busnearby.</li>
+                        <li><b>עריכת כפתור:</b> לחצו על <b>&#9998; עריכה</b> בסרגל העליון (או על <b>&#9998; ערוך כפתור</b> בכרטיס התחנה הפתוחה) ואז בחרו את הכפתור שתרצו לשנות.</li>
+                        <li><b>חיפוש חכם בכל הארץ:</b> בחלון העריכה הקלידו מספר תחנה או מילות חיפוש (למשל <i>ויצמן כפר סבא</i>, <i>גלר ויצמן</i>, <i>37018</i>, <i>ת"א סבידור</i>) ובחרו את התחנה הרצויה.</li>
+                        <li><b>שמירה אוטומטית:</b> כל שינוי בכיתוב, צבע או תחנה נשמר אוטומטית במכשיר שלכם (LocalStorage) ויישאר גם בפתיחה הבאה.</li>
+                    </ol>
+                </div>
+
+                <div class="readme-card">
+                    <h4>חיפוש חכם — מה הוא יודע לעשות?</h4>
+                    <ul>
+                        <li>מאגר מלא של מעל <b>35,000 תחנות תחבורה ציבורית בישראל</b> (מבוסס GTFS משרד התחבורה + קישורי <code dir="ltr" style="display:inline-block">busnearby.co.il/stop/1:...</code>).</li>
+                        <li><b>אינדקס לפי מספר תחנה, שם, רחוב ועיר:</b> ניתן לחפש בכל סדר מילים — למשל <i>ויצמן כפר סבא</i> ימצא את כל תחנות ויצמן/וייצמן בכפר סבא כולל <i>ויצמן/זאב גלר</i> ו<i>טשרניחובסקי/ויצמן</i>.</li>
+                        <li><b>התאמת כתיב עברי וקיצורים:</b> מבין אוטומטית כתיב מלא/חסר (<i>ויצמן</i> = <i>וייצמן</i>, <i>קרית</i> = <i>קריית</i>) וקיצורים כמו <i>כפ"ס</i>, <i>ת"א</i>, <i>ב"ש</i>, <i>פ"ת</i>, <i>ראשל"צ</i>.</li>
+                        <li><b>הוספה ואיפוס:</b> במצב עריכה אפשר להוסיף כפתורים חדשים או לאפס כפתור בודד / את כל הלוח לברירת המחדל.</li>
+                    </ul>
+                </div>
+
+                <div class="readme-card">
+                    <h4>קישור האפליקציה, הוספה למסך הבית ושיתוף</h4>
+                    <div>כתובת האפליקציה הישירה (GitHub Pages):</div>
+                    <div class="readme-link-box" id="readmeAppUrl">https://roobidv.github.io/windsurf-project/NEW_BUS_TIME/</div>
+                    <button type="button" class="copy-name-btn" id="copyAppUrlBtn">&#128203; העתק קישור</button>
+                    <div class="readme-tip">
+                        <b>טיפ להתקנה כאפליקציה בנייד (Android / Chrome):</b><br>
+                        פתחו את הקישור בכרום &larr; לחצו על <b>&#8942;</b> (שלוש נקודות למעלה) &larr; <b>"הוסף למסך הבית"</b>. האפליקציה תופיע כאייקון במסך הבית ותשמור את הכפתורים שערכתם.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-wa" id="readmeShareBtn">שתף בוואטסאפ</button>
+                <button type="button" class="btn-secondary" id="closeReadmeFootBtn">סגור</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
 
     <script>
-        const STOPS = [
-            { code: '37018', name: 'מהשכונה טשרנחובסקי ויצמן', desc: 'ממש ליד השכרת רכב בשכונה', dir: 'base', img: '37018.jpg', url: 'https://busnearby.co.il/stop/1:24394' },
-            { code: '22942', name: 'מחלף גבעת שמואל/כביש 4', desc: 'ממש ליד מפעל קוקה קולה', dir: 'base', img: '22942.jpg', url: 'https://busnearby.co.il/stop/1:13274' },
-            { code: '33737', name: 'צומת בית דגן', desc: 'מפה ישירות לבסיס', dir: 'base', img: '33737.jpg', url: 'https://busnearby.co.il/stop/1:21799' },
-            { code: '32465', name: 'מליד העבודה של אבא', desc: 'ישיר עד הבסיס', dir: 'base', img: '32465.jpg', url: 'https://busnearby.co.il/stop/1:16390' },
-            { code: '33442', name: 'מהבסיס תחנה שחורה', desc: 'האחרים לצומת בית דגן', dir: 'home', img: '33442.jpg', url: 'https://busnearby.co.il/stop/1:21596' },
-            { code: '33440', name: 'צומת בית דגן', desc: 'נוסעים לגבעת שמואל תחנה', dir: 'home', img: '33440.jpg', url: 'https://busnearby.co.il/stop/1:21595' },
-            { code: '16464', name: 'בהדים רחוק', desc: 'מחנה אריאל שרון/כביש 40', dir: 'home', btnClass: 'btn-orange btn-fill', img: '16464.jpg', url: 'https://busnearby.co.il/stop/1:28549' },
-            { code: '38243', name: 'ליד עבודה אבא לבית', desc: 'שים לב 42 מגיע רק לקניון ערים', dir: 'home', img: '38243.jpg', url: 'https://busnearby.co.il/stop/1:25206' },
-            { code: '27063', name: 'צומת גהה הביתה', desc: 'מחלף גהה/דרך ז\'בוטינסקי — בני ברק', dir: 'home', img: '27063.jpg', url: 'https://busnearby.co.il/stop/1:14348' }
+        const APP_URL = 'https://roobidv.github.io/windsurf-project/NEW_BUS_TIME/';
+        const STORAGE_KEY = 'new_bus_time_buttons_v2';
+
+        const DEFAULT_BUTTONS = [
+            // Row 1: base (green)
+            { id: 'btn_1',  group: 'base',  code: '37018', stopId: '24394', name: 'מהשכונה טשרנחובסקי ויצמן', desc: 'ממש ליד השכרת רכב בשכונה', dir: 'base', color: 'green', img: '37018.jpg', url: 'https://busnearby.co.il/stop/1:24394' },
+            { id: 'btn_2',  group: 'base',  code: '22942', stopId: '13274', name: 'מחלף גבעת שמואל/כביש 4', desc: 'ממש ליד מפעל קוקה קולה', dir: 'base', color: 'green', img: '22942.jpg', url: 'https://busnearby.co.il/stop/1:13274' },
+            { id: 'btn_3',  group: 'base',  code: '33737', stopId: '21799', name: 'צומת בית דגן', desc: 'מפה ישירות לבסיס', dir: 'base', color: 'green', img: '33737.jpg', url: 'https://busnearby.co.il/stop/1:21799' },
+            { id: 'btn_4',  group: 'base',  code: '32465', stopId: '16390', name: 'מליד העבודה של אבא', desc: 'ישיר עד הבסיס', dir: 'base', color: 'green', img: '32465.jpg', url: 'https://busnearby.co.il/stop/1:16390' },
+            // Row 2: home (red + button 7 orange)
+            { id: 'btn_5',  group: 'home',  code: '33442', stopId: '21596', name: 'מהבסיס תחנה שחורה', desc: 'האחרים לצומת בית דגן', dir: 'home', color: 'red', img: '33442.jpg', url: 'https://busnearby.co.il/stop/1:21596' },
+            { id: 'btn_6',  group: 'home',  code: '33440', stopId: '21595', name: 'צומת בית דגן', desc: 'נוסעים לגבעת שמואל תחנה', dir: 'home', color: 'red', img: '33440.jpg', url: 'https://busnearby.co.il/stop/1:21595' },
+            { id: 'btn_7',  group: 'home',  code: '16464', stopId: '28549', name: 'בהדים רחוק', desc: 'מחנה אריאל שרון/כביש 40', dir: 'home', color: 'orange', fill: true, img: '16464.jpg', url: 'https://busnearby.co.il/stop/1:28549' },
+            { id: 'btn_8',  group: 'home',  code: '38243', stopId: '25206', name: 'ליד עבודה אבא לבית', desc: 'שים לב 42 מגיע רק לקניון ערים', dir: 'home', color: 'red', img: '38243.jpg', url: 'https://busnearby.co.il/stop/1:25206' },
+            { id: 'btn_9',  group: 'home',  code: '27063', stopId: '14348', name: 'צומת גהה הביתה', desc: "מחלף גהה/דרך ז'בוטינסקי — בני ברק", dir: 'home', color: 'red', img: '27063.jpg', url: 'https://busnearby.co.il/stop/1:14348' },
+            // Row 3: extra (blue, 48%)
+            { id: 'btn_10', group: 'extra', code: '20349', stopId: '29480', name: '20349 סבידור/נמיר', desc: '', dir: 'extra', color: 'blue', img: '', url: 'https://busnearby.co.il/stop/1:29480' },
+            { id: 'btn_11', group: 'extra', code: '21644', stopId: '13198', name: '21644 אבא  הלל/זבוט', desc: '', dir: 'extra', color: 'blue', img: '', url: 'https://busnearby.co.il/stop/1:13198' },
+            // Row 4: more (orange, 48%)
+            { id: 'btn_12', group: 'more',  code: '13907', stopId: '26652', name: 'ב"ש מרכז', desc: '', dir: 'extra', color: 'orange', img: '', url: 'https://busnearby.co.il/stop/1:26652' },
+            { id: 'btn_13', group: 'more',  code: '18520', stopId: '38736', name: 'בהדים', desc: '', dir: 'extra', color: 'orange', img: '', url: 'https://busnearby.co.il/stop/1:38736' }
         ];
 
-        const EXTRAS = [
-            { code: '20349', name: '20349 סבידור/נמיר', desc: '', dir: 'extra', img: '', url: 'https://busnearby.co.il/stop/1:29480' },
-            { code: '21644', name: '21644 אבא  הלל/זבוט', desc: '', dir: 'extra', img: '', url: 'https://busnearby.co.il/stop/1:13198' }
-        ];
+        let buttons = loadButtons();
+        let editMode = false;
+        let activeButtonId = null;
+        let editingButtonId = null;
+        let editingDraftStop = null;
+        let editingColor = 'green';
+        let isCreatingNew = false;
+        let lastAutoDesc = '';
 
-        const MORE = [
-            { code: 'bsh', name: 'ב"ש מרכז', desc: '', dir: 'extra', img: '', url: 'https://busnearby.co.il/stop/1:26652' },
-            { code: 'bdim', name: 'בהדים', desc: '', dir: 'extra', img: '', url: 'https://busnearby.co.il/stop/1:38736' }
-        ];
+        // Stops database (loaded lazily on first edit or idle prefetch)
+        let stopsIndex = null;
+        let stopsById = null;
+        let stopsByCode = null;
+        let citiesList = [];
+        let stopsLoadingPromise = null;
+        let stopsUpdatedDate = '';
 
-        let btnNum = 1;
+        function cloneDefaults() {
+            return DEFAULT_BUTTONS.map(b => Object.assign({}, b));
+        }
+
+        function loadButtons() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return cloneDefaults();
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            } catch (_) {}
+            return cloneDefaults();
+        }
+
+        function saveButtons() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(buttons));
+            } catch (_) {}
+        }
 
         function esc(t) {
             const div = document.createElement('div');
-            div.textContent = t;
+            div.textContent = t == null ? '' : String(t);
             return div.innerHTML;
         }
 
-        function renderButtons() {
-            const baseGrid = document.getElementById('baseGrid');
-            const homeGrid = document.getElementById('homeGrid');
-            STOPS.forEach((s) => {
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function colorToBtnClass(b) {
+            const isHalf = (b.group === 'extra' || b.group === 'more') && !b.fill;
+            if (b.color === 'green') return 'btn-base' + (isHalf ? ' btn-half' : '');
+            if (b.color === 'red') return 'btn-home' + (isHalf ? ' btn-half' : '');
+            if (b.color === 'blue') return 'btn-extra' + (isHalf ? '' : ' btn-fill');
+            if (b.color === 'orange') return 'btn-orange' + (isHalf ? '' : ' btn-fill');
+            return 'btn-base';
+        }
+
+        function renderAllButtons() {
+            const grids = {
+                base: document.getElementById('baseGrid'),
+                home: document.getElementById('homeGrid'),
+                extra: document.getElementById('extraGrid'),
+                more: document.getElementById('moreGrid')
+            };
+            Object.values(grids).forEach(g => { g.innerHTML = ''; });
+
+            buttons.forEach((b, idx) => {
+                const grid = grids[b.group] || grids.more;
                 const btn = document.createElement('button');
-                btn.className = 'stop-btn ' + (s.btnClass || (s.dir === 'base' ? 'btn-base' : 'btn-home'));
-                btn.innerHTML = '<span class="stop-btn-num">' + (btnNum++) + '</span>' + esc(s.name);
-                btn.onclick = () => selectStop(s, btn);
-                (s.dir === 'base' ? baseGrid : homeGrid).appendChild(btn);
+                btn.type = 'button';
+                btn.className = 'stop-btn ' + colorToBtnClass(b) + (b.id === activeButtonId ? ' active' : '');
+                btn.dataset.id = b.id;
+                btn.innerHTML =
+                    '<span class="stop-btn-num">' + (idx + 1) + '</span>' +
+                    '<span class="stop-btn-edit-badge">&#9998;</span>' +
+                    esc(b.name);
+                btn.onclick = () => {
+                    if (editMode) {
+                        openEditModal(b.id);
+                    } else {
+                        selectStop(b.id);
+                    }
+                };
+                grid.appendChild(btn);
             });
         }
 
-        function renderExtras() {
-            const extraGrid = document.getElementById('extraGrid');
-            EXTRAS.forEach((s) => {
-                const btn = document.createElement('button');
-                btn.className = 'stop-btn btn-extra';
-                btn.innerHTML = '<span class="stop-btn-num">' + (btnNum++) + '</span>' + esc(s.name);
-                btn.onclick = () => selectStop(s, btn);
-                extraGrid.appendChild(btn);
-            });
-        }
+        function selectStop(btnId) {
+            const s = buttons.find(b => b.id === btnId);
+            if (!s) return;
+            activeButtonId = s.id;
 
-        function renderMore() {
-            const moreGrid = document.getElementById('moreGrid');
-            MORE.forEach((s) => {
-                const btn = document.createElement('button');
-                btn.className = 'stop-btn btn-orange';
-                btn.innerHTML = '<span class="stop-btn-num">' + (btnNum++) + '</span>' + esc(s.name);
-                btn.onclick = () => selectStop(s, btn);
-                moreGrid.appendChild(btn);
+            document.querySelectorAll('.stop-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.id === s.id);
             });
-        }
-
-        function selectStop(s, btn) {
-            document.querySelectorAll('.stop-btn').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
 
             const card = document.getElementById('stopCard');
             const header = document.getElementById('stopHeader');
 
-            let cardClass, headerClass;
-            if (s.dir === 'base') { cardClass = 'dir-base'; headerClass = 'bg-green'; }
-            else if (s.dir === 'home') { cardClass = 'dir-home'; headerClass = 'bg-red'; }
-            else { cardClass = 'dir-extra'; headerClass = 'bg-blue'; }
+            let cardClass = 'dir-extra', headerClass = 'bg-blue';
+            if (s.color === 'green') { cardClass = 'dir-base'; headerClass = 'bg-green'; }
+            else if (s.color === 'red') { cardClass = 'dir-home'; headerClass = 'bg-red'; }
+            else if (s.color === 'orange') { cardClass = 'dir-orange'; headerClass = 'bg-orange'; }
 
             card.className = 'stop-card ' + cardClass;
             header.className = 'stop-header ' + headerClass;
 
             document.getElementById('stopName').textContent = s.name;
-            document.getElementById('stopDesc').textContent = s.desc;
+            document.getElementById('stopDesc').textContent = s.desc || '';
             document.getElementById('stopLink').href = s.url;
+
+            const codeChip = document.getElementById('stopCodeChip');
+            if (s.code) {
+                codeChip.textContent = 'תחנה ' + s.code;
+                codeChip.style.display = '';
+            } else {
+                codeChip.style.display = 'none';
+            }
 
             const img = document.getElementById('stopImg');
             if (s.img) {
@@ -294,9 +1040,592 @@
             card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        renderButtons();
-        renderExtras();
-        renderMore();
+        // ==================== SMART HEBREW SEARCH ====================
+        function normHe(s) {
+            return String(s || '')
+                .toLowerCase()
+                .replace(/[\u0591-\u05C7]/g, '')
+                .replace(/['"`׳״\u2018-\u201F\u2032\u2033]/g, '')
+                .replace(/[/\\\-–—־.,()]+/g, ' ')
+                .replace(/יי+/g, 'י')
+                .replace(/וו+/g, 'ו')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        const QUERY_ALIASES = {
+            'כפס': 'כפר סבא',
+            'תא': 'תל אביב',
+            'בש': 'באר שבע',
+            'פת': 'פתח תקוה',
+            'רג': 'רמת גן',
+            'ראשלצ': 'ראשון לציון',
+            'תמ': 'מרכזית',
+            'בב': 'בני ברק',
+            'פ"ת': 'פתח תקוה',
+            'כפ"ס': 'כפר סבא',
+            'ת"א': 'תל אביב',
+            'ב"ש': 'באר שבע',
+            'י-ם': 'ירושלים',
+            'י"ם': 'ירושלים'
+        };
+
+        function expandQueryTokens(rawQuery) {
+            // Normalize typographic/Hebrew quote and dash variants, then expand whole-token aliases only
+            const pre = String(rawQuery || '')
+                .trim()
+                .replace(/[״\u201C-\u201F\u2033]|''/g, '"')
+                .replace(/[–—־]/g, '-');
+            if (!pre) return [];
+            const chunks = pre.split(/[/\\\s.,()]+/).filter(Boolean);
+            const expanded = [];
+            for (const chunk of chunks) {
+                const lower = chunk.toLowerCase();
+                if (QUERY_ALIASES[lower]) {
+                    expanded.push(...normHe(QUERY_ALIASES[lower]).split(' ').filter(Boolean));
+                    continue;
+                }
+                const normChunk = normHe(lower);
+                if (!normChunk) continue;
+                for (const tok of normChunk.split(' ').filter(Boolean)) {
+                    if (QUERY_ALIASES[tok]) {
+                        expanded.push(...normHe(QUERY_ALIASES[tok]).split(' ').filter(Boolean));
+                    } else {
+                        expanded.push(tok);
+                    }
+                }
+            }
+            return expanded;
+        }
+
+        function ensureStopsLoaded() {
+            if (stopsIndex) return Promise.resolve(stopsIndex);
+            if (stopsLoadingPromise) return stopsLoadingPromise;
+
+            const statusEl = document.getElementById('searchStatusText');
+            if (statusEl) statusEl.textContent = 'טוען את כל תחנות ישראל (כ-35,000 תחנות)...';
+
+            stopsLoadingPromise = fetch('stops-data.json')
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(data => {
+                    citiesList = data.cities || [];
+                    stopsUpdatedDate = data.updated || '';
+                    const rawStops = data.stops || [];
+                    stopsById = new Map();
+                    stopsByCode = new Map();
+                    const built = new Array(rawStops.length);
+
+                    for (let i = 0; i < rawStops.length; i++) {
+                        const r = rawStops[i];
+                        const id = String(r[0]);
+                        const code = String(r[1] || '');
+                        const name = r[2] || '';
+                        const city = citiesList[r[3]] || '';
+                        const street = r[4] || '';
+                        const platform = r[5] || '';
+                        const nName = normHe(name);
+                        const nCity = normHe(city);
+                        const nStreet = normHe(street);
+                        const nPlatform = normHe(platform);
+                        const item = {
+                            id,
+                            code,
+                            name,
+                            city,
+                            street,
+                            platform,
+                            nName,
+                            nCity,
+                            nStreet,
+                            nPlatform,
+                            nAll: code + ' ' + nName + ' ' + nCity + ' ' + nStreet + (nPlatform ? ' רציף ' + nPlatform : '')
+                        };
+                        built[i] = item;
+                        stopsById.set(id, item);
+                        if (code && !stopsByCode.has(code)) stopsByCode.set(code, item);
+                    }
+                    stopsIndex = built;
+
+                    // Populate cities datalist
+                    const dl = document.getElementById('citiesDatalist');
+                    if (dl && dl.children.length === 0) {
+                        const frag = document.createDocumentFragment();
+                        const sortedCities = citiesList.filter(Boolean).slice().sort((a, b) => a.localeCompare(b, 'he'));
+                        for (const c of sortedCities) {
+                            const opt = document.createElement('option');
+                            opt.value = c;
+                            frag.appendChild(opt);
+                        }
+                        dl.appendChild(frag);
+                    }
+
+                    if (statusEl) {
+                        statusEl.textContent = 'מאגר מוכן: ' + stopsIndex.length.toLocaleString('he-IL') + ' תחנות בארץ';
+                    }
+                    return stopsIndex;
+                })
+                .catch(err => {
+                    stopsLoadingPromise = null;
+                    if (statusEl) statusEl.textContent = 'שגיאה בטעינת מאגר התחנות: ' + err.message;
+                    throw err;
+                });
+
+            return stopsLoadingPromise;
+        }
+
+        function searchStops(query, cityFilter, limit = 80) {
+            if (!stopsIndex) return { total: 0, items: [] };
+            const rawTrim = String(query || '').trim();
+            const rawTokens = expandQueryTokens(rawTrim);
+            const normCityFilter = normHe(cityFilter);
+
+            if (rawTokens.length === 0 && !normCityFilter) {
+                return { total: 0, items: [] };
+            }
+
+            // Extract explicit "רציף <X>" pair so platform number matches s.nPlatform directly
+            let requiredPlatform = '';
+            const tokens = [];
+            for (let i = 0; i < rawTokens.length; i++) {
+                if (rawTokens[i] === 'רציף' && i + 1 < rawTokens.length) {
+                    requiredPlatform = rawTokens[i + 1];
+                    i++;
+                } else {
+                    tokens.push(rawTokens[i]);
+                }
+            }
+
+            const isNumeric = /^\d+$/.test(rawTrim);
+            const matches = [];
+
+            for (let i = 0; i < stopsIndex.length; i++) {
+                const s = stopsIndex[i];
+                if (normCityFilter && !s.nCity.includes(normCityFilter)) continue;
+                if (requiredPlatform && s.nPlatform !== requiredPlatform) continue;
+
+                let ok = true;
+                for (let t = 0; t < tokens.length; t++) {
+                    if (!s.nAll.includes(tokens[t])) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if (!ok) continue;
+
+                // Score relevance
+                let score = 0;
+                if (isNumeric) {
+                    if (s.code === rawTrim) score += 1000;
+                    else if (s.code.startsWith(rawTrim)) score += 500;
+                }
+                let matchedNameOrCity = 0;
+                for (let t = 0; t < tokens.length; t++) {
+                    const tok = tokens[t];
+                    if (s.nName.startsWith(tok) || s.nName.includes(' ' + tok)) {
+                        score += 35;
+                        matchedNameOrCity++;
+                    } else if (s.nName.includes(tok)) {
+                        score += 18;
+                        matchedNameOrCity++;
+                    } else if (s.nCity.startsWith(tok) || s.nCity.includes(' ' + tok)) {
+                        score += 25;
+                        matchedNameOrCity++;
+                    } else if (s.nCity.includes(tok)) {
+                        score += 12;
+                        matchedNameOrCity++;
+                    } else if (s.nStreet.includes(tok)) {
+                        score += 8;
+                    }
+                }
+                if (tokens.length > 0 && matchedNameOrCity === tokens.length) score += 20;
+
+                matches.push({ s, score });
+            }
+
+            matches.sort((a, b) => b.score - a.score || (a.s.code.localeCompare(b.s.code)));
+            return {
+                total: matches.length,
+                items: matches.slice(0, limit).map(m => m.s)
+            };
+        }
+
+        // ==================== EDIT MODAL ====================
+        function setEditMode(on) {
+            editMode = on;
+            document.body.classList.toggle('edit-mode', on);
+            const btn = document.getElementById('editModeBtn');
+            btn.classList.toggle('active', on);
+            btn.innerHTML = on ? '&#10003; סיום עריכה' : '&#9998; עריכה';
+            document.getElementById('editBanner').classList.toggle('visible', on);
+            if (on) ensureStopsLoaded().catch(() => {});
+        }
+
+        function setSelectedColor(color) {
+            editingColor = color;
+            document.querySelectorAll('#colorPicker .color-opt').forEach(el => {
+                el.classList.toggle('selected', el.dataset.color === color);
+            });
+        }
+
+        function renderSelectedStopPreview() {
+            const titleEl = document.getElementById('selStopTitle');
+            const metaEl = document.getElementById('selStopMeta');
+            if (!editingDraftStop || !editingDraftStop.stopId) {
+                titleEl.textContent = 'טרם נבחרה תחנה';
+                metaEl.textContent = 'חפשו ובחרו תחנה מהרשימה למטה';
+                return;
+            }
+            const label = editingDraftStop.stopName || editingDraftStop.name || ('תחנה ' + editingDraftStop.code);
+            titleEl.textContent = (editingDraftStop.code ? '[' + editingDraftStop.code + '] ' : '') + label;
+            const parts = [];
+            if (editingDraftStop.city) parts.push('עיר: ' + editingDraftStop.city);
+            if (editingDraftStop.platform) parts.push('רציף: ' + editingDraftStop.platform);
+            if (editingDraftStop.street) parts.push('רחוב: ' + editingDraftStop.street);
+            parts.push('קישור: busnearby.co.il/stop/1:' + editingDraftStop.stopId);
+            metaEl.textContent = parts.join(' • ');
+        }
+
+        function openEditModal(btnId) {
+            isCreatingNew = !btnId;
+            editingButtonId = btnId || null;
+            lastAutoDesc = '';
+
+            const titleEl = document.getElementById('editModalTitle');
+            const resetBtn = document.getElementById('resetSingleBtn');
+
+            if (isCreatingNew) {
+                titleEl.innerHTML = '+ הוספת כפתור חדש';
+                document.getElementById('editCaption').value = '';
+                document.getElementById('editDesc').value = '';
+                setSelectedColor('blue');
+                editingDraftStop = null;
+                resetBtn.style.display = 'none';
+            } else {
+                const b = buttons.find(x => x.id === btnId);
+                if (!b) return;
+                const idx = buttons.indexOf(b) + 1;
+                titleEl.innerHTML = '&#9998; עריכת כפתור #' + idx;
+                document.getElementById('editCaption').value = b.name || '';
+                document.getElementById('editDesc').value = b.desc || '';
+                setSelectedColor(b.color || 'green');
+                const matchedId = b.stopId || ((b.url || '').match(/stop\/1:(\d+)/) || [])[1] || '';
+                editingDraftStop = {
+                    code: b.code || '',
+                    stopId: matchedId,
+                    stopName: b.stopName || b.name || '',
+                    city: b.city || '',
+                    street: b.street || '',
+                    platform: b.platform || '',
+                    url: b.url || ''
+                };
+                const isDefault = DEFAULT_BUTTONS.some(d => d.id === b.id);
+                resetBtn.style.display = '';
+                resetBtn.textContent = isDefault ? 'אפס כפתור לברירת מחדל' : 'מחק כפתור';
+            }
+
+            renderSelectedStopPreview();
+            document.getElementById('stopSearchInput').value = '';
+            document.getElementById('cityFilterInput').value = '';
+            document.getElementById('searchCountText').textContent = '';
+            document.getElementById('searchResults').innerHTML =
+                '<div class="search-empty">הקלידו מספר תחנה, שם תחנה, רחוב או עיר לחיפוש (למשל: <b>ויצמן כפר סבא</b>)</div>';
+
+            document.getElementById('editModal').classList.add('open');
+
+            ensureStopsLoaded().then(() => {
+                // Enrich preview with city/street/platform from DB if available
+                if (editingDraftStop) {
+                    const info = (editingDraftStop.stopId && stopsById && stopsById.get(String(editingDraftStop.stopId)))
+                        || (editingDraftStop.code && stopsByCode && stopsByCode.get(editingDraftStop.code));
+                    if (info) {
+                        editingDraftStop.stopName = info.name;
+                        editingDraftStop.city = info.city;
+                        editingDraftStop.street = info.street;
+                        editingDraftStop.platform = info.platform;
+                        renderSelectedStopPreview();
+                    }
+                }
+            }).catch(() => {});
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('open');
+        }
+
+        let searchDebounce = null;
+        function runSearchUI() {
+            const q = document.getElementById('stopSearchInput').value;
+            const cityF = document.getElementById('cityFilterInput').value;
+            const resultsEl = document.getElementById('searchResults');
+            const countEl = document.getElementById('searchCountText');
+
+            if (!q.trim() && !cityF.trim()) {
+                countEl.textContent = '';
+                resultsEl.innerHTML = '<div class="search-empty">הקלידו מספר תחנה, שם תחנה, רחוב או עיר לחיפוש (למשל: <b>ויצמן כפר סבא</b>)</div>';
+                return;
+            }
+
+            if (!stopsIndex) {
+                resultsEl.innerHTML = '<div class="search-empty">טוען מאגר תחנות...</div>';
+                ensureStopsLoaded().then(runSearchUI).catch(() => {});
+                return;
+            }
+
+            const { total, items } = searchStops(q, cityF, 80);
+            if (total === 0) {
+                countEl.textContent = '0 תוצאות';
+                resultsEl.innerHTML = '<div class="search-empty">לא נמצאו תחנות תואמות. נסו מילים קצרות יותר או מספר תחנה.</div>';
+                return;
+            }
+
+            countEl.textContent = total > items.length
+                ? 'מציג ' + items.length + ' מתוך ' + total.toLocaleString('he-IL') + ' תחנות'
+                : total + ' תחנות';
+
+            const currentId = editingDraftStop ? String(editingDraftStop.stopId) : '';
+            const frag = document.createDocumentFragment();
+            items.forEach(s => {
+                const div = document.createElement('button');
+                div.type = 'button';
+                div.className = 'search-item' + (s.id === currentId ? ' is-current' : '');
+                div.innerHTML =
+                    '<div class="search-item-top">' +
+                        '<span class="search-item-name">' + esc(s.name) + '</span>' +
+                        '<span class="search-item-code">' + esc(s.code || s.id) + '</span>' +
+                    '</div>' +
+                    '<div class="search-item-sub">' +
+                        (s.city ? '<span class="city-badge">' + esc(s.city) + '</span>' : '') +
+                        (s.platform ? '<span class="city-badge" style="background:#fef3c7;color:#92400e">רציף ' + esc(s.platform) + '</span>' : '') +
+                        (s.street ? '<span>רחוב: ' + esc(s.street) + '</span>' : '') +
+                    '</div>';
+                div.onclick = () => {
+                    editingDraftStop = {
+                        code: s.code,
+                        stopId: s.id,
+                        stopName: s.name,
+                        city: s.city,
+                        street: s.street,
+                        platform: s.platform,
+                        url: 'https://busnearby.co.il/stop/1:' + s.id
+                    };
+                    const capEl = document.getElementById('editCaption');
+                    if (!capEl.value.trim()) {
+                        capEl.value = s.name;
+                    }
+                    const descEl = document.getElementById('editDesc');
+                    const curDesc = descEl.value.trim();
+                    if (!curDesc || curDesc === lastAutoDesc) {
+                        const autoDesc = [s.city, s.platform ? 'רציף ' + s.platform : '', s.street].filter(Boolean).join(' • ');
+                        descEl.value = autoDesc;
+                        lastAutoDesc = autoDesc;
+                    }
+                    renderSelectedStopPreview();
+                    resultsEl.querySelectorAll('.search-item').forEach(el => el.classList.remove('is-current'));
+                    div.classList.add('is-current');
+                    showToast('נבחרה תחנה ' + s.code + ' — ' + s.name);
+                };
+                frag.appendChild(div);
+            });
+            resultsEl.innerHTML = '';
+            resultsEl.appendChild(frag);
+        }
+
+        function saveEditChanges() {
+            const caption = document.getElementById('editCaption').value.trim();
+            const desc = document.getElementById('editDesc').value.trim();
+
+            if (!editingDraftStop || !editingDraftStop.stopId) {
+                showToast('יש לבחור תחנה מהחיפוש לפני השמירה');
+                return;
+            }
+            const finalCaption = caption || editingDraftStop.stopName || ('תחנה ' + editingDraftStop.code);
+            const newUrl = 'https://busnearby.co.il/stop/1:' + editingDraftStop.stopId;
+
+            if (isCreatingNew) {
+                const newBtn = {
+                    id: 'custom_' + Date.now(),
+                    group: 'more',
+                    code: editingDraftStop.code,
+                    stopId: editingDraftStop.stopId,
+                    stopName: editingDraftStop.stopName,
+                    city: editingDraftStop.city,
+                    street: editingDraftStop.street,
+                    platform: editingDraftStop.platform || '',
+                    name: finalCaption,
+                    desc: desc,
+                    dir: editingColor === 'green' ? 'base' : (editingColor === 'red' ? 'home' : 'extra'),
+                    color: editingColor,
+                    img: '',
+                    url: newUrl
+                };
+                buttons.push(newBtn);
+                saveButtons();
+                renderAllButtons();
+                closeEditModal();
+                showToast('נוסף כפתור חדש: ' + finalCaption);
+                return;
+            }
+
+            const idx = buttons.findIndex(b => b.id === editingButtonId);
+            if (idx === -1) return;
+            const prev = buttons[idx];
+            const stationChanged = String(prev.stopId) !== String(editingDraftStop.stopId);
+
+            buttons[idx] = Object.assign({}, prev, {
+                name: finalCaption,
+                desc: desc,
+                color: editingColor,
+                dir: editingColor === 'green' ? 'base' : (editingColor === 'red' ? 'home' : 'extra'),
+                code: editingDraftStop.code,
+                stopId: editingDraftStop.stopId,
+                stopName: editingDraftStop.stopName,
+                city: editingDraftStop.city,
+                street: editingDraftStop.street,
+                platform: editingDraftStop.platform || '',
+                url: newUrl,
+                img: stationChanged ? '' : prev.img
+            });
+
+            saveButtons();
+            renderAllButtons();
+            if (activeButtonId === editingButtonId) {
+                selectStop(editingButtonId);
+            }
+            closeEditModal();
+            showToast('הכפתור עודכן ונשמר');
+        }
+
+        function resetOrDeleteSingle() {
+            if (!editingButtonId) return;
+            const def = DEFAULT_BUTTONS.find(d => d.id === editingButtonId);
+            if (def) {
+                const idx = buttons.findIndex(b => b.id === editingButtonId);
+                if (idx !== -1) buttons[idx] = Object.assign({}, def);
+                saveButtons();
+                renderAllButtons();
+                if (activeButtonId === editingButtonId) selectStop(editingButtonId);
+                closeEditModal();
+                showToast('הכפתור אופס לברירת המחדל');
+            } else {
+                buttons = buttons.filter(b => b.id !== editingButtonId);
+                if (activeButtonId === editingButtonId) {
+                    activeButtonId = null;
+                    document.getElementById('stopCard').style.display = 'none';
+                    document.getElementById('siteFrame').src = 'about:blank';
+                    document.getElementById('emptyState').style.display = '';
+                }
+                saveButtons();
+                renderAllButtons();
+                closeEditModal();
+                showToast('הכפתור נמחק');
+            }
+        }
+
+        // ==================== README & WHATSAPP SHARE ====================
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            }
+            fallbackCopy(text);
+            return Promise.resolve();
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            document.body.removeChild(ta);
+        }
+
+        function shareViaWhatsApp() {
+            const shareText =
+                '🚌 NEW BUS TIME — לוח תחנות אוטובוס מהיר (busnearby)\n' +
+                'כולל עריכת כפתורים וחיפוש חכם בכל תחנות הארץ!\n' +
+                APP_URL;
+
+            copyToClipboard(APP_URL).then(() => {
+                showToast('הקישור הועתק — פותח שיתוף בוואטסאפ...');
+            });
+
+            const waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+            window.open(waUrl, '_blank', 'noopener');
+        }
+
+        // ==================== WIRE EVENTS ====================
+        document.getElementById('editModeBtn').onclick = () => setEditMode(!editMode);
+        document.getElementById('cardEditBtn').onclick = () => {
+            if (activeButtonId) openEditModal(activeButtonId);
+        };
+        document.getElementById('addBtnTrigger').onclick = () => openEditModal(null);
+        document.getElementById('resetAllBtn').onclick = () => {
+            if (!confirm('לאפס את כל הכפתורים לברירת המחדל?')) return;
+            buttons = cloneDefaults();
+            saveButtons();
+            if (activeButtonId && !buttons.some(b => b.id === activeButtonId)) {
+                activeButtonId = null;
+                document.getElementById('stopCard').style.display = 'none';
+                document.getElementById('siteFrame').src = 'about:blank';
+                document.getElementById('emptyState').style.display = '';
+            }
+            renderAllButtons();
+            if (activeButtonId) selectStop(activeButtonId);
+            showToast('כל הכפתורים אופסו לברירת המחדל');
+        };
+
+        document.querySelectorAll('#colorPicker .color-opt').forEach(el => {
+            el.onclick = () => setSelectedColor(el.dataset.color);
+        });
+        document.getElementById('copyStopNameBtn').onclick = () => {
+            if (editingDraftStop && editingDraftStop.stopName) {
+                document.getElementById('editCaption').value = editingDraftStop.stopName;
+                showToast('שם התחנה הועתק לכיתוב הכפתור');
+            }
+        };
+        document.getElementById('stopSearchInput').addEventListener('input', () => {
+            clearTimeout(searchDebounce);
+            searchDebounce = setTimeout(runSearchUI, 120);
+        });
+        document.getElementById('cityFilterInput').addEventListener('input', () => {
+            clearTimeout(searchDebounce);
+            searchDebounce = setTimeout(runSearchUI, 120);
+        });
+
+        document.getElementById('saveEditBtn').onclick = saveEditChanges;
+        document.getElementById('cancelEditBtn').onclick = closeEditModal;
+        document.getElementById('closeEditModal').onclick = closeEditModal;
+        document.getElementById('resetSingleBtn').onclick = resetOrDeleteSingle;
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeEditModal();
+        });
+
+        // README & Share events
+        document.getElementById('readmeBtn').onclick = () => {
+            document.getElementById('readmeModal').classList.add('open');
+        };
+        document.getElementById('closeReadmeModal').onclick = () => {
+            document.getElementById('readmeModal').classList.remove('open');
+        };
+        document.getElementById('closeReadmeFootBtn').onclick = () => {
+            document.getElementById('readmeModal').classList.remove('open');
+        };
+        document.getElementById('readmeModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) document.getElementById('readmeModal').classList.remove('open');
+        });
+        document.getElementById('copyAppUrlBtn').onclick = () => {
+            copyToClipboard(APP_URL).then(() => showToast('הקישור הועתק ללוח'));
+        };
+        document.getElementById('shareBtn').onclick = shareViaWhatsApp;
+        document.getElementById('readmeShareBtn').onclick = shareViaWhatsApp;
+
+        // Init
+        renderAllButtons();
     </script>
 </body>
 </html>
