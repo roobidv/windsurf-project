@@ -502,14 +502,19 @@
             background: #f8fafc;
         }
         .search-item {
-            padding: 9px 11px;
+            display: block;
+            width: 100%;
+            text-align: right;
+            font-family: inherit;
+            border: none;
             border-bottom: 1px solid #e2e8f0;
+            padding: 9px 11px;
             cursor: pointer;
             background: #ffffff;
             transition: background 0.1s;
         }
         .search-item:last-child { border-bottom: none; }
-        .search-item:hover, .search-item:active { background: #eff6ff; }
+        .search-item:hover, .search-item:active, .search-item:focus-visible { background: #eff6ff; outline: 2px solid var(--primary); outline-offset: -2px; }
         .search-item.is-current {
             background: #ecfdf5;
             border-right: 4px solid #10b981;
@@ -1361,7 +1366,8 @@
             const currentId = editingDraftStop ? String(editingDraftStop.stopId) : '';
             const frag = document.createDocumentFragment();
             items.forEach(s => {
-                const div = document.createElement('div');
+                const div = document.createElement('button');
+                div.type = 'button';
                 div.className = 'search-item' + (s.id === currentId ? ' is-current' : '');
                 div.innerHTML =
                     '<div class="search-item-top">' +
