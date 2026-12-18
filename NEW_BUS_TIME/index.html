@@ -1128,7 +1128,7 @@
                         const nName = normHe(name);
                         const nCity = normHe(city);
                         const nStreet = normHe(street);
-                        const nPlatform = normHe(platform ? 'רציף ' + platform : '');
+                        const nPlatform = normHe(platform);
                         const item = {
                             id,
                             code,
@@ -1139,7 +1139,8 @@
                             nName,
                             nCity,
                             nStreet,
-                            nAll: code + ' ' + nName + ' ' + nCity + ' ' + nStreet + (nPlatform ? ' ' + nPlatform : '')
+                            nPlatform,
+                            nAll: code + ' ' + nName + ' ' + nCity + ' ' + nStreet + (nPlatform ? ' רציף ' + nPlatform : '')
                         };
                         built[i] = item;
                         stopsById.set(id, item);
@@ -1177,11 +1178,23 @@
         function searchStops(query, cityFilter, limit = 80) {
             if (!stopsIndex) return { total: 0, items: [] };
             const rawTrim = String(query || '').trim();
-            const tokens = expandQueryTokens(rawTrim);
+            const rawTokens = expandQueryTokens(rawTrim);
             const normCityFilter = normHe(cityFilter);
 
-            if (tokens.length === 0 && !normCityFilter) {
+            if (rawTokens.length === 0 && !normCityFilter) {
                 return { total: 0, items: [] };
+            }
+
+            // Extract explicit "רציף <X>" pair so platform number matches s.nPlatform directly
+            let requiredPlatform = '';
+            const tokens = [];
+            for (let i = 0; i < rawTokens.length; i++) {
+                if (rawTokens[i] === 'רציף' && i + 1 < rawTokens.length) {
+                    requiredPlatform = rawTokens[i + 1];
+                    i++;
+                } else {
+                    tokens.push(rawTokens[i]);
+                }
             }
 
             const isNumeric = /^\d+$/.test(rawTrim);
@@ -1190,6 +1203,7 @@
             for (let i = 0; i < stopsIndex.length; i++) {
                 const s = stopsIndex[i];
                 if (normCityFilter && !s.nCity.includes(normCityFilter)) continue;
+                if (requiredPlatform && s.nPlatform !== requiredPlatform) continue;
 
                 let ok = true;
                 for (let t = 0; t < tokens.length; t++) {
