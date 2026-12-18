@@ -20,8 +20,8 @@ import urllib.request
 import zlib
 
 GTFS_URL = "https://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip"
-CITY_RE = re.compile(r"עיר:\s*(.+?)\s*(?:רציף:|קומה:|$)")
-STREET_RE = re.compile(r"רחוב:\s*(.+?)\s*(?:עיר:|רציף:|קומה:|$)")
+CITY_RE = re.compile(r"עיר:[ \t]*(.*?)[ \t]*(?:רציף:|קומה:|$)")
+STREET_RE = re.compile(r"רחוב:[ \t]*(.*?)[ \t]*(?:עיר:|רציף:|קומה:|$)")
 
 
 def fetch_range(url: str, start: int, end: int) -> bytes:
