@@ -907,6 +907,7 @@
         let editingDraftStop = null;
         let editingColor = 'green';
         let isCreatingNew = false;
+        let lastAutoDesc = '';
 
         // Stops database (loaded lazily on first edit or idle prefetch)
         let stopsIndex = null;
@@ -1290,6 +1291,7 @@
         function openEditModal(btnId) {
             isCreatingNew = !btnId;
             editingButtonId = btnId || null;
+            lastAutoDesc = '';
 
             const titleEl = document.getElementById('editModalTitle');
             const resetBtn = document.getElementById('resetSingleBtn');
@@ -1414,8 +1416,11 @@
                         capEl.value = s.name;
                     }
                     const descEl = document.getElementById('editDesc');
-                    if (!descEl.value.trim()) {
-                        descEl.value = [s.city, s.platform ? 'רציף ' + s.platform : '', s.street].filter(Boolean).join(' • ');
+                    const curDesc = descEl.value.trim();
+                    if (!curDesc || curDesc === lastAutoDesc) {
+                        const autoDesc = [s.city, s.platform ? 'רציף ' + s.platform : '', s.street].filter(Boolean).join(' • ');
+                        descEl.value = autoDesc;
+                        lastAutoDesc = autoDesc;
                     }
                     renderSelectedStopPreview();
                     resultsEl.querySelectorAll('.search-item').forEach(el => el.classList.remove('is-current'));
